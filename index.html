@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MalahSCI MarketHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+/* ════════════════════════════════════════════
+   RESET & ROOT
+════════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --glass-bg:      rgba(255,255,255,0.10);
+  --glass-bg2:     rgba(255,255,255,0.16);
+  --glass-border:  rgba(255,255,255,0.28);
+  --glass-shadow:  0 8px 32px rgba(0,0,0,0.35);
+  --glass-blur:    blur(18px);
+  --accent:        #f9c74f;
+  --accent2:       #f3722c;
+  --green:         #43e97b;
+  --blue:          #4cc9f0;
+  --fb:            #1877f2;
+  --white:         #ffffff;
+  --white80:       rgba(255,255,255,0.80);
+  --white50:       rgba(255,255,255,0.50);
+  --white30:       rgba(255,255,255,0.30);
+  --dark:          rgba(0,0,0,0.55);
+  --radius-card:   20px;
+  --radius-modal:  24px;
+  --transition:    all 0.35s cubic-bezier(0.25,0.8,0.25,1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--white);
+}
+
+/* ════════════════════════════════════════════
+   BACKGROUND
+════════════════════════════════════════════ */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: url('MalahSCI.png') center center / cover no-repeat;
+}
+.bg-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(10,14,35,0.62) 0%,
+    rgba(5,25,50,0.50) 50%,
+    rgba(15,5,30,0.62) 100%
+  );
+}
+/* Floating orbs for depth */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.25;
+  z-index: -1;
+  animation: floatOrb 12s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.orb-1 { width: 420px; height: 420px; background: #4cc9f0; top: -80px; left: -80px; animation-delay: 0s; }
+.orb-2 { width: 380px; height: 380px; background: #f9c74f; bottom: -60px; right: -60px; animation-delay: -5s; }
+.orb-3 { width: 300px; height: 300px; background: #43e97b; top: 40%; left: 60%; animation-delay: -3s; }
+@keyframes floatOrb {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(30px,20px) scale(1.08); }
+}
+
+/* ════════════════════════════════════════════
+   SCROLLBAR
+════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--white30); border-radius: 4px; }
+
+/* ════════════════════════════════════════════
+   HEADER / NAVBAR
+════════════════════════════════════════════ */
+.site-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 90;
+  padding: 0 24px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid var(--glass-border);
+  gap: 16px;
+}
+
+.logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-shrink: 0;
+}
+.logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 14px rgba(249,199,79,0.4);
+}
+.logo-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0.3px;
+}
+.logo-text span { color: var(--accent); }
+.logo-sub {
+  font-size: 10px;
+  color: var(--white50);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* NAV TABS */
+.nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--glass-border);
+  border-radius: 50px;
+  padding: 5px 6px;
+}
+.nav-tab {
+  padding: 8px 18px;
+  border-radius: 40px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--white80);
+  transition: var(--transition);
+  border: none;
+  background: transparent;
+  font-family: 'Outfit', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+.nav-tab .tab-icon { font-size: 15px; }
+.nav-tab:hover { color: var(--white); background: rgba(255,255,255,0.10); }
+.nav-tab.active {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  color: #1a1a1a;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(249,199,79,0.35);
+}
+.nav-tab.active .tab-icon { filter: none; }
+
+/* Hamburger for mobile */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 6px;
+  background: none;
+  border: none;
+}
+.hamburger span {
+  display: block;
+  width: 22px; height: 2px;
+  background: var(--white);
+  border-radius: 2px;
+  transition: var(--transition);
+}
+
+/* Mobile nav drawer */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  top: 70px; left: 0; right: 0;
+  z-index: 89;
+  background: rgba(10,14,35,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  flex-direction: column;
+  padding: 12px 16px 16px;
+  gap: 6px;
+}
+.mobile-nav.open { display: flex; }
+.mobile-nav .nav-tab { border-radius: 12px; justify-content: flex-start; padding: 12px 16px; }
+
+/* ════════════════════════════════════════════
+   MAIN CONTENT WRAPPER
+════════════════════════════════════════════ */
+.content-wrapper {
+  margin-top: 70px;
+  min-height: calc(100vh - 70px);
+  padding: 40px 24px 120px;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ════════════════════════════════════════════
+   TAB PANELS
+════════════════════════════════════════════ */
+.tab-panel { display: none; animation: panelIn 0.5s cubic-bezier(0.25,0.8,0.25,1); }
+.tab-panel.active { display: block; }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════════════════════════
+   SECTION HERO
+════════════════════════════════════════════ */
+.section-hero {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.section-hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(249,199,79,0.12);
+  border: 1px solid rgba(249,199,79,0.3);
+  padding: 5px 14px;
+  border-radius: 30px;
+  margin-bottom: 14px;
+}
+.section-hero h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(28px, 5vw, 46px);
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.section-hero h2 em { font-style: italic; color: var(--accent); }
+.section-hero p {
+  font-size: 15px;
+  color: var(--white80);
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* ════════════════════════════════════════════
+   CARDS GRID
+════════════════════════════════════════════ */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+/* ════════════════════════════════════════════
+   LISTING CARD
+════════════════════════════════════════════ */
+.listing-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  animation: cardIn 0.5s cubic-bezier(0.25,0.8,0.25,1) both;
+}
+.listing-card:nth-child(1) { animation-delay: .05s }
+.listing-card:nth-child(2) { animation-delay: .12s }
+.listing-card:nth-child(3) { animation-delay: .19s }
+.listing-card:nth-child(4) { animation-delay: .26s }
+@keyframes cardIn {
+  from { opacity: 0; transform: scale(0.94) translateY(18px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.listing-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  border-color: rgba(255,255,255,0.45);
+  background: var(--glass-bg2);
+}
+.listing-card:hover .card-overlay-hint { opacity: 1; }
+
+/* Card image */
+.card-img-wrap {
+  width: 100%;
+  height: 200px;
+  position: relative;
+  overflow: hidden;
+}
+.card-img-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.25,0.8,0.25,1);
+  display: block;
+}
+.listing-card:hover .card-img-wrap img { transform: scale(1.07); }
+.card-img-fallback {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+}
+
+/* Shimmer on image load */
+.card-img-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.card-img-wrap.loading::before { opacity: 1; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Hover hint overlay */
+.card-overlay-hint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 50%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 14px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.card-overlay-hint span {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--white);
+  background: rgba(255,255,255,0.18);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 5px 14px;
+  backdrop-filter: blur(8px);
+}
+
+/* Category badge */
+.cat-badge {
+  position: absolute;
+  top: 12px; right: 12px;
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  border: 1px solid;
+  z-index: 2;
+}
+.cat-badge.skill   { background: rgba(76,201,240,0.25); border-color: rgba(76,201,240,0.5); color: #a8eaf8; }
+.cat-badge.product { background: rgba(249,199,79,0.25); border-color: rgba(249,199,79,0.5); color: #fde68a; }
+.cat-badge.food    { background: rgba(67,233,123,0.25); border-color: rgba(67,233,123,0.5); color: #a7f3c8; }
+
+/* Card body */
+.card-body {
+  padding: 18px 20px 20px;
+}
+.card-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  line-height: 1.3;
+  color: var(--white);
+}
+.card-desc {
+  font-size: 13px;
+  color: var(--white80);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.card-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-inquire-hint {
+  font-size: 11.5px;
+  color: var(--white50);
+  font-style: italic;
+}
+.card-arrow {
+  width: 32px; height: 32px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transition: var(--transition);
+}
+.listing-card:hover .card-arrow {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1a1a1a;
+  transform: rotate(45deg);
+}
+
+/* ════════════════════════════════════════════
+   MODAL OVERLAY
+════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.modal-overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.70);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  cursor: pointer;
+}
+
+/* The modal card itself */
+.modal-card {
+  position: relative;
+  z-index: 1;
+  background: rgba(18,24,48,0.75);
+  border: 1px solid rgba(255,255,255,0.30);
+  border-radius: var(--radius-modal);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+  width: 100%;
+  max-width: 520px;
+  overflow: hidden;
+  transform: scale(0.88) translateY(30px);
+  transition: transform 0.45s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.modal-overlay.visible .modal-card {
+  transform: scale(1) translateY(0);
+}
+
+/* Modal image */
+.modal-img-wrap {
+  width: 100%;
+  height: 260px;
+  position: relative;
+  overflow: hidden;
+}
+.modal-img-wrap img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.modal-img-fallback {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 96px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+}
+.modal-img-gradient {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 120px;
+  background: linear-gradient(to top, rgba(18,24,48,0.9) 0%, transparent 100%);
+}
+
+/* Close button */
+.modal-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  color: var(--white);
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: var(--transition);
+  line-height: 1;
+  font-family: 'Outfit', sans-serif;
+}
+.modal-close:hover {
+  background: rgba(255,80,80,0.3);
+  border-color: rgba(255,80,80,0.5);
+  transform: rotate(90deg);
+}
+
+/* Modal body */
+.modal-body {
+  padding: 22px 26px 28px;
+}
+.modal-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+.modal-cat-badge.skill   { background: rgba(76,201,240,0.2); border: 1px solid rgba(76,201,240,0.5); color: #a8eaf8; }
+.modal-cat-badge.product { background: rgba(249,199,79,0.2); border: 1px solid rgba(249,199,79,0.5); color: #fde68a; }
+.modal-cat-badge.food    { background: rgba(67,233,123,0.2); border: 1px solid rgba(67,233,123,0.5); color: #a7f3c8; }
+
+.modal-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.modal-desc {
+  font-size: 14px;
+  color: var(--white80);
+  line-height: 1.75;
+  margin-bottom: 22px;
+}
+
+/* Divider */
+.modal-divider {
+  height: 1px;
+  background: var(--glass-border);
+  margin-bottom: 22px;
+}
+
+/* Notice row */
+.modal-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(249,199,79,0.10);
+  border: 1px solid rgba(249,199,79,0.25);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+  font-size: 12.5px;
+  color: #fde68a;
+  line-height: 1.6;
+}
+.modal-notice .ni { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+/* Facebook button */
+.fb-btn-large {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 15px 20px;
+  background: var(--fb);
+  border: none;
+  border-radius: 14px;
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+  letter-spacing: 0.3px;
+  box-shadow: 0 6px 22px rgba(24,119,242,0.35);
+}
+.fb-btn-large:hover {
+  background: #1465d8;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(24,119,242,0.45);
+}
+.fb-btn-large svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+.modal-helper {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--white50);
+  margin-top: 10px;
+}
+
+/* ════════════════════════════════════════════
+   SKILLS NOTICE MODAL
+════════════════════════════════════════════ */
+.notice-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0,0,0,0.60);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.notice-modal-overlay.visible { opacity: 1; pointer-events: all; }
+.notice-modal {
+  background: rgba(18,24,48,0.85);
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 22px;
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  padding: 36px 32px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.notice-modal-overlay.visible .notice-modal { transform: scale(1) translateY(0); }
+.notice-icon { font-size: 52px; margin-bottom: 16px; display: block; }
+.notice-modal h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+.notice-modal p {
+  font-size: 14px;
+  color: var(--white80);
+  line-height: 1.75;
+  margin-bottom: 26px;
+}
+.notice-btn {
+  display: inline-block;
+  padding: 12px 34px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  border: none;
+  border-radius: 50px;
+  color: #1a1a1a;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 16px rgba(249,199,79,0.35);
+}
+.notice-btn:hover { transform: scale(1.04); box-shadow: 0 8px 26px rgba(249,199,79,0.45); }
+
+/* ════════════════════════════════════════════
+   REQUEST LISTING TAB
+════════════════════════════════════════════ */
+.request-section {
+  max-width: 660px;
+  margin: 0 auto;
+}
+.request-glass-box {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  padding: 40px 36px;
+  text-align: center;
+}
+.request-glass-box .big-icon { font-size: 62px; margin-bottom: 18px; display: block; }
+.request-glass-box h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px;
+  margin-bottom: 14px;
+}
+.request-glass-box h2 em { font-style: italic; color: var(--accent); }
+.request-glass-box p {
+  font-size: 14.5px;
+  color: var(--white80);
+  line-height: 1.75;
+  margin-bottom: 20px;
+}
+.admin-notice-box {
+  background: rgba(249,199,79,0.10);
+  border: 1px solid rgba(249,199,79,0.28);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+.admin-notice-box .an-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.admin-notice-box p { font-size: 13px; color: #fde68a; line-height: 1.65; margin-bottom: 0; }
+.admin-notice-box p strong { color: var(--white); }
+
+.request-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 30px;
+  text-align: left;
+}
+.step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.step-num {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1a1a1a;
+  flex-shrink: 0;
+}
+.step-content h4 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.step-content p  { font-size: 12.5px; color: var(--white80); line-height: 1.5; margin-bottom: 0; }
+
+.email-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 36px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  border: none;
+  border-radius: 50px;
+  color: #1a1a1a;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+  box-shadow: 0 6px 22px rgba(249,199,79,0.35);
+  letter-spacing: 0.2px;
+  width: 100%;
+}
+.email-cta-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(249,199,79,0.45); }
+.email-cta-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--white50);
+  font-size: 12px;
+  font-weight: 500;
+}
+.or-divider::before,.or-divider::after { content:''; flex:1; height:1px; background:var(--glass-border); }
+
+.fb-request-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 36px;
+  background: var(--fb);
+  border: none;
+  border-radius: 50px;
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+  box-shadow: 0 5px 18px rgba(24,119,242,0.3);
+  width: 100%;
+  justify-content: center;
+}
+.fb-request-btn:hover { background: #1465d8; transform: translateY(-2px); }
+
+/* ════════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════════ */
+.site-footer {
+  margin-top: 60px;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.footer-admin-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  padding: 22px 30px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 560px;
+  width: 100%;
+}
+.footer-av {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.footer-info { text-align: left; }
+.footer-info .f-role { font-size: 10.5px; color: var(--accent); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+.footer-info .f-name { font-family: 'DM Serif Display', serif; font-size: 19px; margin-bottom: 4px; }
+.footer-info .f-email { font-size: 12px; color: var(--white50); }
+.footer-links { display: flex; gap: 10px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+.f-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition);
+  border: 1px solid;
+}
+.f-link.fb { background: rgba(24,119,242,0.15); border-color: rgba(24,119,242,0.4); color: #90b8f8; }
+.f-link.fb:hover { background: var(--fb); color: var(--white); border-color: var(--fb); }
+.f-link.email { background: rgba(249,199,79,0.12); border-color: rgba(249,199,79,0.35); color: #fde68a; }
+.f-link.email:hover { background: var(--accent); color: #1a1a1a; border-color: var(--accent); }
+.footer-copy {
+  font-size: 11.5px;
+  color: var(--white50);
+  text-align: center;
+  padding-bottom: 16px;
+}
+.footer-copy span { color: var(--accent); }
+
+/* ════════════════════════════════════════════
+   EMPTY STATE
+════════════════════════════════════════════ */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--white50);
+}
+.empty-state .e-icon { font-size: 52px; margin-bottom: 14px; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+
+/* ════════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .nav-tabs { display: none; }
+  .hamburger { display: flex; }
+  .site-header { padding: 0 16px; }
+  .content-wrapper { padding: 28px 16px 100px; }
+  .cards-grid { grid-template-columns: 1fr; gap: 16px; }
+  .request-glass-box { padding: 28px 20px; }
+  .footer-admin-card { gap: 14px; padding: 18px 20px; }
+  .modal-card { max-width: 100%; }
+  .modal-img-wrap { height: 210px; }
+  .modal-body { padding: 18px 20px 24px; }
+}
+@media (max-width: 480px) {
+  .logo-text { font-size: 16px; }
+  .logo-sub { display: none; }
+  .section-hero h2 { font-size: 26px; }
+}
+
+/* ════════════════════════════════════════════
+   UTILITY / MISC
+════════════════════════════════════════════ */
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-layer"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- ══ HEADER ══════════════════════════════════ -->
+<header class="site-header">
+  <div class="logo-wrap">
+    <div class="logo-icon">🧪</div>
+    <div>
+      <div class="logo-text">MalahSCI <span>MarketHub</span></div>
+      <div class="logo-sub">Local Talent &amp; Marketplace</div>
+    </div>
+  </div>
+
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab" data-tab="skills" onclick="switchTab('skills')">
+      <span class="tab-icon">🎓</span> Skills
+    </button>
+    <button class="nav-tab" data-tab="products" onclick="switchTab('products')">
+      <span class="tab-icon">🛍️</span> Products
+    </button>
+    <button class="nav-tab" data-tab="food" onclick="switchTab('food')">
+      <span class="tab-icon">🍃</span> Food
+    </button>
+    <button class="nav-tab" data-tab="request" onclick="switchTab('request')">
+      <span class="tab-icon">📋</span> Request Listing
+    </button>
+  </nav>
+
+  <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- Mobile nav -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="nav-tab" data-tab="skills" onclick="switchTab('skills');toggleMobileNav()">
+    <span class="tab-icon">🎓</span> Skills
+  </button>
+  <button class="nav-tab" data-tab="products" onclick="switchTab('products');toggleMobileNav()">
+    <span class="tab-icon">🛍️</span> Products
+  </button>
+  <button class="nav-tab" data-tab="food" onclick="switchTab('food');toggleMobileNav()">
+    <span class="tab-icon">🍃</span> Food
+  </button>
+  <button class="nav-tab" data-tab="request" onclick="switchTab('request');toggleMobileNav()">
+    <span class="tab-icon">📋</span> Request Listing
+  </button>
+</div>
+
+<!-- ══ MAIN ══════════════════════════════════════ -->
+<div class="content-wrapper">
+
+  <!-- ── SKILLS TAB ─────────────────────────── -->
+  <section class="tab-panel active" id="tab-skills">
+    <div class="section-hero">
+      <div class="eyebrow">✦ Available on Campus</div>
+      <h2>Student <em>Skills</em> &amp; Services</h2>
+      <p>Talented students offering their expertise. Tap any card to learn more and connect directly with the provider.</p>
+    </div>
+    <div class="cards-grid" id="skills-grid"></div>
+  </section>
+
+  <!-- ── PRODUCTS TAB ───────────────────────── -->
+  <section class="tab-panel" id="tab-products">
+    <div class="section-hero">
+      <div class="eyebrow">🛍️ Handmade &amp; Custom</div>
+      <h2>Student <em>Products</em></h2>
+      <p>Discover unique handmade and customized products crafted by talented students. Click any listing to inquire via Facebook.</p>
+    </div>
+    <div class="cards-grid" id="products-grid"></div>
+  </section>
+
+  <!-- ── FOOD TAB ───────────────────────────── -->
+  <section class="tab-panel" id="tab-food">
+    <div class="section-hero">
+      <div class="eyebrow">🍃 Fresh &amp; Local</div>
+      <h2>Local <em>Food</em> Listings</h2>
+      <p>Fresh, locally sourced food available from students in the community. Contact the seller to arrange your purchase.</p>
+    </div>
+    <div class="cards-grid" id="food-grid"></div>
+  </section>
+
+  <!-- ── REQUEST LISTING TAB ───────────────── -->
+  <section class="tab-panel" id="tab-request">
+    <div class="section-hero">
+      <div class="eyebrow">📋 Join the Hub</div>
+      <h2>Request a <em>Listing</em></h2>
+      <p>Are you a student who wants to showcase your product, skill, or service on MalahSCI MarketHub?</p>
+    </div>
+    <div class="request-section">
+      <div class="request-glass-box">
+        <span class="big-icon">🚀</span>
+        <h2>Get Your Listing <em>Featured</em></h2>
+        <p>MalahSCI MarketHub is the go-to platform for students looking to sell products, offer skills, or promote food items within the campus community. Submit a request and the admin will review and add your listing.</p>
+
+        <div class="admin-notice-box">
+          <span class="an-icon">⚠️</span>
+          <p><strong>Important:</strong> Only the admin can add or change listings on this website. Submissions are reviewed before they go live to ensure quality and authenticity for all members of the hub.</p>
+        </div>
+
+        <div class="request-steps">
+          <div class="step-row">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Prepare your details</h4>
+              <p>Have your name, a clear photo of your product or service, a short description, and your Facebook profile link ready.</p>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Send a request to the admin</h4>
+              <p>Click the button below to email the admin directly. Include all necessary details in your message for a faster response.</p>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>Wait for approval and go live</h4>
+              <p>Once the admin reviews and approves your submission, your listing will appear on the hub for all campus members to see.</p>
+            </div>
+          </div>
+        </div>
+
+        <a class="email-cta-btn" href="mailto:vanjosantos79@gmail.com?subject=MalahSCI MarketHub - Listing Request&body=Hello Admin Vanjo,%0D%0A%0D%0AI would like to request a listing on MalahSCI MarketHub.%0D%0A%0D%0AName:%0D%0ACategory (Skill/Product/Food):%0D%0ATitle:%0D%0ADescription:%0D%0AFacebook Link:%0D%0A%0D%0AThank you!">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Request a Listing via Email
+        </a>
+
+        <div class="or-divider">or message via Facebook</div>
+
+        <a class="fb-request-btn" href="https://www.facebook.com/vanjo.santos.904" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Message Admin on Facebook
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-admin-card">
+      <div class="footer-av">👨‍💻</div>
+      <div class="footer-info">
+        <div class="f-role">Website Admin</div>
+        <div class="f-name">Vanjo Santos</div>
+        <div class="f-email">vanjosantos79@gmail.com</div>
+        <div class="footer-links">
+          <a class="f-link fb" href="https://www.facebook.com/vanjo.santos.904" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            Facebook
+          </a>
+          <a class="f-link email" href="mailto:vanjosantos79@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="12" height="12"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Email
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copy">
+      &copy; 2025 <span>MalahSCI MarketHub</span> &mdash; Managed by Vanjo Santos &mdash; All listings verified by admin.
+    </div>
+  </footer>
+</div><!-- end content-wrapper -->
+
+<!-- ══ SKILLS NOTICE MODAL ═══════════════════════ -->
+<div class="notice-modal-overlay" id="skillsNoticeOverlay">
+  <div class="notice-modal">
+    <span class="notice-icon">💡</span>
+    <h3>Before You Browse Skills</h3>
+    <p>Some services listed here require payment. Prices are not displayed on this site to avoid complications. Please inquire directly with the provider via their Facebook page to discuss rates and availability.</p>
+    <button class="notice-btn" onclick="closeSkillsNotice()">Got it, let me browse!</button>
+  </div>
+</div>
+
+<!-- ══ CARD DETAIL MODAL ══════════════════════════ -->
+<div class="modal-overlay" id="cardModalOverlay">
+  <div class="modal-backdrop" onclick="closeCardModal()"></div>
+  <div class="modal-card" id="cardModalCard">
+    <button class="modal-close" onclick="closeCardModal()">✕</button>
+    <!-- content injected by JS -->
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════ */
+const DATA = {
+  skills: [
+    {
+      id: 'sk1',
+      img: 'barry.png',
+      emoji: '💃',
+      title: 'Choreography',
+      desc: 'Offers professional choreography for dancing in various styles including hip hop, contemporary, and street dance. Perfect for school events, competitions, and performances.',
+      fb: 'https://www.facebook.com/barry.morata.sunga',
+      cat: 'skill'
+    },
+    {
+      id: 'sk2',
+      img: 'jenu.png',
+      emoji: '💻',
+      title: 'Canva and Microsoft Services',
+      desc: 'Offers expert Canva and Microsoft software services including presentation design, document formatting, spreadsheet creation, and digital graphic design for academic and personal use.',
+      fb: 'https://www.facebook.com/Jenuen.07',
+      cat: 'skill'
+    },
+    {
+      id: 'sk3',
+      img: 'john.png',
+      emoji: '🎮',
+      title: 'MLBB Piloting Service',
+      desc: 'Offers Mobile Legends Bang Bang piloting service to help you reach your desired rank. Handled by a skilled and experienced player with high win rates across all server tiers.',
+      fb: 'https://www.facebook.com/john.rey.sorsano.2025',
+      cat: 'skill'
+    },
+    {
+      id: 'sk4',
+      img: 'mak.png',
+      emoji: '🏍️',
+      title: 'Motorcycle Troubleshooting',
+      desc: 'Offers professional motorcycle troubleshooting and repair services covering engine issues, electrical problems, brake systems, and general mechanical diagnosis for all motorcycle types.',
+      fb: 'https://www.facebook.com/lestermarc.cabalo.805777',
+      cat: 'skill'
+    },
+  ],
+  products: [
+    {
+      id: 'pr1',
+      img: 'ok.png',
+      emoji: '🌸',
+      title: 'Handmade Knitted Keychain',
+      desc: 'Handmade knitted keychains crafted with care in various designs and colors including flower patterns, cute shapes, and custom requests. Each piece is unique and made with quality yarn.',
+      fb: 'https://www.facebook.com/jaon.arcijuan',
+      cat: 'product'
+    },
+    {
+      id: 'pr2',
+      img: 'good.png',
+      emoji: '🔑',
+      title: 'Customized Acrylic Keychain',
+      desc: 'Customized acrylic keychains where buyers can place a photo of their loved ones inside. Durable and beautifully made using high quality acrylic material. Perfect as gifts for any occasion.',
+      fb: 'https://www.facebook.com/Izewme',
+      cat: 'product'
+    },
+  ],
+  food: [
+    {
+      id: 'fd1',
+      img: 'banana.png',
+      emoji: '🍌',
+      title: 'Ripe Bananas',
+      desc: 'Seller of fresh ripe bananas sourced locally and harvested at peak ripeness. Sweet and naturally ripened without artificial chemicals. Available in bundles and can be arranged for pick up or delivery.',
+      fb: 'https://www.facebook.com/barry.morata.sunga',
+      cat: 'food'
+    },
+  ],
+};
+
+const CAT_LABELS = { skill: 'Skill', product: 'Product', food: 'Food' };
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let currentTab = 'skills';
+let skillsNoticeSeen = false;
+let mobileNavOpen = false;
+
+/* ═══════════════════════════════════════════════
+   RENDER CARDS
+═══════════════════════════════════════════════ */
+function renderCards(items, gridId) {
+  const grid = document.getElementById(gridId);
+  if (!items.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="e-icon">🔍</div>
+      <p>No listings available yet.<br>Check back soon or request a listing below.</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = items.map(item => `
+    <div class="listing-card" onclick="openCardModal('${item.id}')" tabindex="0" role="button" aria-label="View ${item.title}">
+      <div class="card-img-wrap">
+        <img src="${item.img}" alt="${item.title}"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          onload="this.closest('.card-img-wrap').classList.remove('loading')">
+        <div class="card-img-fallback" style="display:none">${item.emoji}</div>
+        <div class="cat-badge ${item.cat}">${CAT_LABELS[item.cat]}</div>
+        <div class="card-overlay-hint"><span>Tap to expand</span></div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${item.title}</div>
+        <div class="card-desc">${item.desc.length > 90 ? item.desc.substring(0,90) + '…' : item.desc}</div>
+        <div class="card-cta">
+          <span class="card-inquire-hint">Inquire via Facebook</span>
+          <div class="card-arrow">↗</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Mark images as loading
+  grid.querySelectorAll('.card-img-wrap').forEach(w => w.classList.add('loading'));
+}
+
+function renderAll() {
+  renderCards(DATA.skills,   'skills-grid');
+  renderCards(DATA.products, 'products-grid');
+  renderCards(DATA.food,     'food-grid');
+}
+
+/* ═══════════════════════════════════════════════
+   TAB SWITCHING
+═══════════════════════════════════════════════ */
+function switchTab(tab) {
+  // Hide all panels
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  // Deactivate all tab buttons
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+
+  // Show target panel
+  document.getElementById('tab-' + tab).classList.add('active');
+
+  // Activate matching tab buttons (both desktop + mobile)
+  document.querySelectorAll(`[data-tab="${tab}"]`).forEach(b => b.classList.add('active'));
+
+  currentTab = tab;
+
+  // Skills notice
+  if (tab === 'skills' && !skillsNoticeSeen) {
+    setTimeout(() => showSkillsNotice(), 300);
+  }
+
+  // Scroll to top on mobile
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ═══════════════════════════════════════════════
+   SKILLS NOTICE MODAL
+═══════════════════════════════════════════════ */
+function showSkillsNotice() {
+  document.getElementById('skillsNoticeOverlay').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+function closeSkillsNotice() {
+  document.getElementById('skillsNoticeOverlay').classList.remove('visible');
+  document.body.style.overflow = '';
+  skillsNoticeSeen = true;
+}
+
+/* ═══════════════════════════════════════════════
+   CARD MODAL
+═══════════════════════════════════════════════ */
+function findItem(id) {
+  for (const key of Object.keys(DATA)) {
+    const found = DATA[key].find(x => x.id === id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function openCardModal(id) {
+  const item = findItem(id);
+  if (!item) return;
+
+  const card = document.getElementById('cardModalCard');
+  card.innerHTML = `
+    <button class="modal-close" onclick="closeCardModal()">✕</button>
+    <div class="modal-img-wrap">
+      <img src="${item.img}" alt="${item.title}"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="modal-img-fallback" style="display:none">${item.emoji}</div>
+      <div class="modal-img-gradient"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-cat-badge ${item.cat}">${item.emoji} &nbsp;${CAT_LABELS[item.cat]}</div>
+      <div class="modal-title">${item.title}</div>
+      <div class="modal-desc">${item.desc}</div>
+      <div class="modal-divider"></div>
+      ${item.cat === 'skill' ? `
+      <div class="modal-notice">
+        <span class="ni">💡</span>
+        <span>Some services require payment. Inquire directly via Facebook to discuss rates and availability.</span>
+      </div>
+      ` : ''}
+      <a class="fb-btn-large" href="${item.fb}" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg>
+        Inquire on Facebook
+      </a>
+      <div class="modal-helper">You will be taken to the seller's Facebook page.</div>
+    </div>
+  `;
+
+  document.getElementById('cardModalOverlay').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCardModal() {
+  document.getElementById('cardModalOverlay').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+/* Close modals on Escape key */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeCardModal();
+    closeSkillsNotice();
+  }
+});
+
+/* Allow Enter key on cards */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList.contains('listing-card')) {
+    const id = e.target.getAttribute('onclick').match(/'([^']+)'/)[1];
+    openCardModal(id);
+  }
+});
+
+/* ═══════════════════════════════════════════════
+   MOBILE NAV
+═══════════════════════════════════════════════ */
+function toggleMobileNav() {
+  mobileNavOpen = !mobileNavOpen;
+  document.getElementById('mobileNav').classList.toggle('open', mobileNavOpen);
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+renderAll();
+switchTab('skills');
+</script>
+</body>
+</html>
